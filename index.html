@@ -68,8 +68,12 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
 .nt small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
 @media(max-width:600px){.bar{grid-template-columns:1fr auto}.bar .l{display:none}.bar .wm{font-size:18px;text-align:left}.strip{font-size:11px}}
 main{max-width:1240px;margin:0 auto;padding:20px max(3vw,16px) 36px}
-.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-@media(max-width:900px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.g4{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.how{position:absolute;left:-1px;top:calc(100% - 4px);width:min(360px,90vw);background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.14);padding:14px 16px;z-index:6;cursor:default}
+.how .r{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:7px 0;border-top:1px solid var(--soft)}
+.how .r b{font-weight:400;white-space:nowrap}.how .sc{color:var(--blue)}
 main .t{margin:0 -1px -1px 0}
 .k{display:grid;gap:10px;align-content:start;min-height:170px;cursor:pointer;position:relative}
 .k.sel::after{content:"";position:absolute;left:-1px;right:-1px;bottom:-1px;height:5px;background:var(--ink)}
@@ -100,6 +104,7 @@ main .t{margin:0 -1px -1px 0}
 
 <main>
   <div class="g4">
+    <div class="t k good" data-m="eur" tabindex="0" role="button" id="kSav"><div class="hd"><p class="lbl" data-t="saved"></p><button class="mini" id="howB" data-t="how" aria-expanded="false"></button></div><span class="num" id="sav"></span><span class="sub" id="savS"></span><div class="how hidden" id="how"></div></div>
     <div class="t k" data-m="credits" tabindex="0" role="button"><div class="hd"><p class="lbl" data-t="credits"></p><button class="mini" id="topup"></button></div><span class="num" id="cr"></span><div class="dots" id="dots"></div><span class="sub" id="crS"></span></div>
     <div class="t k" data-m="cap" tabindex="0" role="button"><p class="lbl" data-t="cap"></p><span class="num">97%</span><div class="mt"><i id="mt"></i></div><span class="sub" data-t="capS"></span></div>
     <div class="t k bad" id="kPeak" data-m="kw" tabindex="0" role="button"><p class="lbl" data-t="tom"></p><span class="num" id="pk"></span><span class="sub" id="pkS"></span></div>
@@ -119,7 +124,7 @@ main .t{margin:0 -1px -1px 0}
     <div class="hd">
       <div class="tools">
         <div class="seg" role="group" aria-label="Period" id="per"><button data-p="day" data-t="day"></button><button data-p="week">Week</button><button data-p="month" data-t="month"></button></div>
-        <div class="seg" role="group" aria-label="Metric" id="met"><button data-m="kw">kW</button><button data-m="cap" data-t="capB"></button><button data-m="credits">Credits</button><button data-m="co2">CO2</button></div>
+        <div class="seg" role="group" aria-label="Metric" id="met"><button data-m="kw">kW</button><button data-m="cap" data-t="capB"></button><button data-m="credits">Credits</button><button data-m="co2">CO2</button><button data-m="eur">€</button></div>
       </div>
       <button class="mini" id="exp" data-t="export"></button>
     </div>
@@ -221,6 +226,9 @@ click:'1 click',mFrom:'From Peak Guard',mSub:'Tomorrow 07:00 you go over your li
 pass:'Your Peak Pass',pre:'Prepaid',pm:'per month',p1:'Limit',p2:'Credits a month',p3:'Quiet or green day',p4:'Extra credit',p5:'CO2 report per order',p6:'Machine sensors',inc:'Included',opt:'Optional',
 n1:'Tomorrow 07:00 over your limit',n1b:'Planned: you stay within your limit',n1t:'Sun 18:00',n2:'+1 credit for a quiet Saturday',n2t:'Sat 22:00',n3:'More peaks this month: Mondays, 24 and 31 Dec',n3t:'Sun 18:00',
 tPlanApp:'Planned. Your team gets an SMS at 06:30',tPlanSms:'Planned by SMS reply',tPlanMail:'Planned from the e-mail',tDone:'Already planned',tAll:'All peaks this month planned',tNeed:'Needs 8 credits, you have 6. Top up 2 for €60, or plan the fix for free.',tTop:'2 credits added. €60 on your next bill, nothing automatic',tOut:'You are logged out',tExp:'Exported {f}',
+saved:'Saved this month',how:'How?',savS:'Score B, was C · since 1 Dec',savS2:'Incl. planned peaks · score B, was C',
+hT:'How we calculate',h1:'Alerts sent / acted on',h2:'Penalty avoided',h2s:'charged once a month on the highest peak',h3:'Credits earned',h4:'Cheaper energy in green hours',h5:'CO2 avoided',h6:'Sustainability score',
+sEur:'€ saved, your plan vs no action',sEurD:'What the plan saves tomorrow',bPen:'Penalty',bCr:'Credit',bEn:'Green energy',saves:'Plan saves €{x}',saved2:'Saved €{x}',endM:'€{x} by 31 Dec',
 dn:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mon:'Dec'},
 nl:{hero:'Stop met betalen voor pieken.',login:'Inloggen →',demo:'Demo, voorbeelddata',logout:'Uitloggen',notif:'Meldingen',readall:'Alles gelezen',
 strip:'Peak Guard · Peak Pass 150 kW · meldingen via app, sms en e-mail',credits:'Piektegoed',topup:'Opwaarderen',confirm:'Bevestig 2 voor €60',cap:'Capaciteit gebruikt',capS:'Hoogste deze maand: 146 van 150 kW',tom:'Piek morgen',co2:'CO2 deze maand',
@@ -238,6 +246,9 @@ click:'1 klik',mFrom:'Van Peak Guard',mSub:'Morgen 07:00 ga je over je limiet.',
 pass:'Jouw Peak Pass',pre:'Vooruitbetaald',pm:'per maand',p1:'Limiet',p2:'Credits per maand',p3:'Rustige of groene dag',p4:'Extra credit',p5:'CO2-rapport per bestelling',p6:'Machinesensoren',inc:'Inbegrepen',opt:'Optioneel',
 n1:'Morgen 07:00 boven je limiet',n1b:'Gepland: je blijft binnen je limiet',n1t:'zo 18:00',n2:'+1 credit voor een rustige zaterdag',n2t:'za 22:00',n3:'Meer pieken deze maand: maandagen, 24 en 31 dec',n3t:'zo 18:00',
 tPlanApp:'Gepland. Je team krijgt om 06:30 een sms',tPlanSms:'Gepland via sms',tPlanMail:'Gepland vanuit de e-mail',tDone:'Al gepland',tAll:'Alle pieken van deze maand ingepland',tNeed:'Je hebt 8 credits nodig en 6 over. Waardeer 2 op voor €60, of plan de oplossing gratis.',tTop:'2 credits erbij. €60 op je volgende rekening, niets automatisch',tOut:'Je bent uitgelogd',tExp:'Geëxporteerd: {f}',
+saved:'Bespaard deze maand',how:'Hoe?',savS:'Score B, was C · sinds 1 dec',savS2:'Incl. geplande pieken · score B, was C',
+hT:'Zo rekenen we',h1:'Meldingen verstuurd / opgevolgd',h2:'Boete voorkomen',h2s:'eens per maand op de hoogste piek',h3:'Credits verdiend',h4:'Goedkopere stroom in groene uren',h5:'CO2 voorkomen',h6:'Duurzaamheidsscore',
+sEur:'€ bespaard, jouw plan vs niets doen',sEurD:'Wat het plan morgen bespaart',bPen:'Boete',bCr:'Credit',bEn:'Groene stroom',saves:'Plan bespaart €{x}',saved2:'€{x} bespaard',endM:'€{x} op 31 dec',
 dn:['zo','ma','di','wo','do','vr','za'],mon:'dec'}};
 let lang='en';try{lang=localStorage.getItem('pg-lang')||((navigator.language||'').startsWith('nl')?'nl':'en')}catch(e){}
 const T=(k,v)=>{let s=D[lang][k]??k;if(v)for(const a in v)s=s.replace('{'+a+'}',v[a]);return s};
@@ -264,6 +275,12 @@ let done=false,all=false,credits=START,sms=['in1'],unread=3,pend=false,ptimer,pe
 const planned=d=>all?isPeakDay(d):(done&&d===7);
 function balance(usePlan){let b=credits,out=[];for(const d of DAYS){const p=dayProf(d,usePlan&&planned(d));const m=mx(p);
  b+= (m<QUIET?1:0) - overQ(p) + (usePlan&&planned(d)?1:0); b=Math.min(b,CAP); out.push(b)}return out}
+const SO={eur:406,pen:8,cred:2,en:26,co2:130,sent:3,acted:2},PEN=40,CRV=30,ENV=5;
+function savSeries(usePlan){let av=SO.pen,v=SO.eur,out=[];for(const d of DAYS){const pl=usePlan&&planned(d),no=dayProf(d,false);
+ if(pl&&isPeakDay(d)){const o=mx(no)-LIM;if(o>av){v+=(o-av)*PEN;av=o}v+=CRV+ENV}else v-=overQ(no)*CRV;
+ if(mx(dayProf(d,pl))<QUIET)v+=CRV;out.push(v)}return out}
+function savNow(){let av=SO.pen,pen=0,n=0,co=0;for(const d of DAYS)if(planned(d)&&isPeakDay(d)){const no=dayProf(d,false),o=mx(no)-LIM;if(o>av){pen+=(o-av)*PEN;av=o}n++;co+=kg(no)-kg(dayProf(d,true))}
+ return{eur:SO.eur+pen+n*(CRV+ENV),pen:av*PEN,cred:SO.cred+n,en:SO.en+n*ENV,co2:Math.round(SO.co2+co),acted:SO.acted+(done?1:0)}}
 const soFar=[1,2,3,4,5,6].reduce((s,d)=>s+kg(dayProf(d,false)),0)/1000;
 
 let tt;function toast(k,v){const e=$('toast');e.textContent=T(k,v);e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3200)}
@@ -286,13 +303,19 @@ function draw(){const W=s.clientWidth,H=s.clientHeight;if(!W)return;const nar=W<
   for(const h of [0,6,12,18,24])g+=`<text x="${x(h*4)}" y="${H-6}" text-anchor="${h?h===24?'end':'middle':'start'}" font-size="11" fill="currentColor" opacity=".55">${String(h).padStart(2,'0')}:00</text>`;
   cdata=cur.map((v,i)=>[`${String(Math.floor(i/4)).padStart(2,'0')}:${String(i%4*15).padStart(2,'0')}`,Math.round(v)]);
   legend([[ '#0441EA',T('lgPlan')],['#E0322B',T('lgOver')],planned(7)?['#9a9a9a',T('lgNo')]:null,['ink',T('lgLimit')]]);
- } else if(met==='credits'){
+ } else if(met==='eur'&&per==='day'){
+  const no=dayProf(7,false),o=mx(no)-LIM,pen=Math.max(0,o-SO.pen)*PEN,vals=[pen,CRV,ENV],labs=[T('bPen'),T('bCr'),T('bEn')];
+  const ymax=nice(Math.max(...vals)*1.2/4)*4;const [ax,y]=axes(W,H,L,R,Tp,B,0,ymax,ymax/4,v=>'€'+v);g+=ax;const bw=pw/3;
+  vals.forEach((v,i)=>{g+=`<rect x="${L+i*bw+bw*.2}" y="${y(v)}" width="${bw*.6}" height="${y(0)-y(v)}" fill="#0441EA"/><text x="${L+i*bw+bw/2}" y="${y(v)-8}" text-anchor="middle" font-size="14" fill="currentColor">€${v}</text><text x="${L+i*bw+bw/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".55">${labs[i].toUpperCase()}</text>`});
+  cdata=labs.map((l,i)=>[l,vals[i]]);legend([['#0441EA',T('lgPlan')]]);
+ } else if(met==='credits'||met==='eur'){
+  const eur=met==='eur';
   let xs,A,Bn,lab;
   if(per==='day'){xs=Array.from({length:97},(_,i)=>i);const no=dayProf(7,false),pl=dayProf(7,planned(7));let a=credits,b=credits;A=[a];Bn=[b];
    for(let i=0;i<96;i++){a-=pl[i]>LIM?1:0;if(planned(7)&&i===48)a+=1;b-=no[i]>LIM?1:0;A.push(a);Bn.push(b)}lab=i=>i%24===0?`${String(i/4).padStart(2,'0')}:00`:'';}
-  else{const n=per==='week'?7:25;const pa=balance(true).slice(0,n),na=balance(false).slice(0,n);A=[credits,...pa];Bn=[credits,...na];xs=A.map((_,i)=>i);
+  else{const n=per==='week'?7:25;const pa=(eur?savSeries(true):balance(true)).slice(0,n),na=(eur?savSeries(false):balance(false)).slice(0,n),st0=eur?SO.eur:credits;A=[st0,...pa];Bn=[st0,...na];xs=A.map((_,i)=>i);
    lab=i=>{if(i===0)return '';const d=DAYS[i-1];return per==='week'||(i-1)%(nar?6:3)===0?(per==='week'?`${D[lang].dn[new Date(2026,11,d).getDay()]} ${d}`:`${d}`):''}}
-  const lo=Math.min(-2,...A,...Bn),hi=CAP+1,step=nice((hi-lo)/5);const [ax,y]=axes(W,H,L,R,Tp,B,lo,hi,step);g+=ax;const N=xs.length-1,x=i=>L+i/N*pw;
+  const eu=v=>(v<0?'−€':'€')+Math.abs(Math.round(v));let lo=eur?Math.min(0,...A,...Bn):Math.min(-2,...A,...Bn),hi=eur?Math.max(...A,...Bn)*1.1:CAP+1;const step=nice((hi-lo)/5);if(eur){lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step}const [ax,y]=axes(W,H,L,R,Tp,B,lo,hi,step,eur?eu:null);g+=ax;const N=xs.length-1,x=i=>L+i/N*pw;
   g+=`<rect x="${L}" y="${y(0)}" width="${pw}" height="${y(lo)-y(0)}" fill="#E0322B" opacity=".08"/><line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" style="stroke:var(--ink)" stroke-width="1.5"/>`;
   const st=a=>a.map((v,i)=>`${i?'L'+x(i).toFixed(1)+' '+y(a[i-1]).toFixed(1)+'L':'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('');
   g+=`<path d="${st(A)}" fill="none" stroke="#0441EA" stroke-width="3"/><path d="${st(Bn)}" fill="none" stroke="#E0322B" stroke-width="2" stroke-dasharray="6 4"/>`;
@@ -321,10 +344,11 @@ const ro=new ResizeObserver(draw);ro.observe(s);
 function chartText(){
  const n=per==='week'?7:25,ds=per==='day'?[7]:DAYS.slice(0,n);
  $('cTtl').textContent=T(per==='day'?'tDay':per==='week'?'tWeek':'tMonth');
- $('cSub').textContent=T(met==='kw'?(per==='day'?'sKw':'sKwD'):met==='cap'?'sCap':met==='credits'?'sCr':(per==='day'?'sCo2':'sCo2D'));
+ $('cSub').textContent=T(met==='kw'?(per==='day'?'sKw':'sKwD'):met==='cap'?'sCap':met==='credits'?'sCr':met==='eur'?(per==='day'?'sEurD':'sEur'):(per==='day'?'sCo2':'sCo2D'));
  let tag,ok=true;
  if(met==='kw'||met==='cap'){if(per==='day'){const m=mx(dayProf(7,planned(7)));ok=m<=LIM;tag=met==='kw'?(ok?T('within'):T('over',{n:m-LIM})):T('maxPct',{n:Math.round(m/LIM*100)})}
   else{const c=ds.filter(d=>mx(dayProf(d,planned(d)))>LIM).length;ok=!c;tag=met==='kw'?(ok?T('within'):T('daysOver',{n:c})):T('maxPct',{n:Math.round(Math.max(...ds.map(d=>mx(dayProf(d,planned(d)))))/LIM*100)})}}
+ else if(met==='eur'){if(per==='day'){const v=Math.max(0,mx(dayProf(7,false))-LIM-SO.pen)*PEN+CRV+ENV;ok=true;tag=T(planned(7)?'saved2':'saves',{x:v})}else{const a=savSeries(true),i=(per==='week'?7:25)-1;ok=a[i]>=SO.eur;tag=T('endM',{x:(a[i]<0?'−':'')+Math.abs(a[i])}).replace('€−','−€')}}
  else if(met==='credits'){const b=balance(true).slice(0,per==='day'?1:n),i=b.findIndex(v=>v<0);ok=i<0;tag=ok?T('enough'):T('topNeed',{d:fmtD(DAYS[i])})}
  else{const t=ds.reduce((s,d)=>s+kg(dayProf(d,planned(d))),0);tag=T('total',{x:t>=1000?(t/1000).toFixed(1)+' t':Math.round(t)+' kg'})}
  $('cTag').textContent=tag;$('cTag').className='tag'+(ok?' ok':'')}
@@ -336,6 +360,8 @@ function render(){
  document.querySelectorAll('#per button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===per));
  document.querySelectorAll('#met button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===met));
  document.querySelectorAll('.k').forEach(k=>k.classList.toggle('sel',k.dataset.m===met));
+ {const v=savNow();$('sav').textContent='€'+v.eur;$('savS').textContent=T(done?'savS2':'savS');$('howB').textContent=T('how');
+  $('how').innerHTML=`<p class="lbl" style="margin-bottom:6px">${T('hT')}</p><div class="r"><span>${T('h1')}</span><b>${SO.sent} / ${v.acted}</b></div><div class="r"><span>${T('h2')}<br><small style="color:var(--mute)">${T('h2s')}</small></span><b>€${v.pen}</b></div><div class="r"><span>${T('h3')}</span><b>${v.cred} × €30 = €${v.cred*30}</b></div><div class="r"><span>${T('h4')}</span><b>€${v.en}</b></div><div class="r"><span>${T('h5')}</span><b>${v.co2} kg</b></div><div class="r"><span>${T('h6')}</span><b class="sc">C → B</b></div>`;}
  $('cr').textContent=credits;$('dots').innerHTML=Array.from({length:10},(_,i)=>`<i class="${i<credits?'on':''}"></i>`).join('');
  const b=balance(true),bi=b.findIndex(v=>v<0);$('crS').textContent=bi<0?T('crOk'):T('crRun',{d:fmtD(DAYS[bi])});
  $('topup').textContent=T(pend?'confirm':'topup');$('topup').classList.toggle('on',pend);
@@ -370,6 +396,9 @@ $('exp').addEventListener('click',()=>{const f=`peak-guard-${per}-${met}.csv`;
  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=f;document.body.appendChild(a);a.click();a.remove()}catch(e){}
  toast('tExp',{f})});
 
+$('howB').addEventListener('click',e=>{e.stopPropagation();const h=$('how'),o=h.classList.contains('hidden');h.classList.toggle('hidden',!o);$('howB').setAttribute('aria-expanded',o)});
+$('how').addEventListener('click',e=>e.stopPropagation());
+document.addEventListener('click',()=>{$('how').classList.add('hidden');$('howB').setAttribute('aria-expanded','false')});
 const panel=$('panel'),bell=$('bell');
 function openPanel(o){panel.classList.toggle('hidden',!o);bell.setAttribute('aria-expanded',o)}
 bell.addEventListener('click',e=>{e.stopPropagation();openPanel(panel.classList.contains('hidden'))});
