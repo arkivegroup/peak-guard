@@ -9,21 +9,21 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 /* VOICE a calm Amsterdam bakery: few words, uppercase labels, big numbers
-   IDEA a capacity budget like prepaid credit, read in 3 seconds
-   PICTURE the tile grid with one red tile, the forecast and the SMS phone
+   IDEA a capacity budget like prepaid credit; every tile opens its own chart
+   PICTURE tiles over one big chart with day / week / month and kW / capacity / credits / CO2
    COLOUR and TYPE white, near black, one strong blue; red only for "over"; Helvetica
-   LAYOUT blue strip, bar with language, bell and log out, 4 tiles, plan + chart, SMS / e-mail / pass */
+   LAYOUT strip, bar (language, bell, log out), tiles, chart, action + SMS + e-mail, pass */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0d);--ink:light-dark(#030303,#f2f2f2);--mute:light-dark(#6b6b6b,#a0a0a0);--line:light-dark(#030303,#f2f2f2);--soft:light-dark(#e6e6e6,#2a2a2e);--blue:#0441EA;--red:#E0322B}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
-h1,h2,h3{font-weight:400;margin:0;line-height:1.05;text-transform:uppercase}.num{font-weight:400;margin:0;line-height:1.05}
+h2{font-weight:400;margin:0;line-height:1.05;text-transform:uppercase}.num{font-weight:400;margin:0;line-height:1.05}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--line);background:var(--ink);color:var(--bg);font:13px "Helvetica Neue",Helvetica,Arial,sans-serif;text-transform:uppercase;letter-spacing:.05em;cursor:pointer;border-radius:0}
 .btn.ghost{background:transparent;color:var(--ink)}.btn:disabled{opacity:.4;cursor:default}
-button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .t{background:var(--bg);border:1px solid var(--line);padding:18px}
 .lbl{font-size:12px;color:var(--mute);margin:0;text-transform:uppercase;letter-spacing:.05em}
-.lang{display:flex;border:1px solid var(--line)}.lang button{border:0;background:none;color:var(--ink);font:12px "Helvetica Neue",Helvetica,Arial,sans-serif;min-height:32px;min-width:38px;cursor:pointer}.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg{display:flex;border:1px solid var(--line)}.seg button{border:0;background:none;color:var(--ink);font:12px "Helvetica Neue",Helvetica,Arial,sans-serif;text-transform:uppercase;letter-spacing:.05em;min-height:34px;padding:0 12px;cursor:pointer}.seg button+button{border-left:1px solid var(--line)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .hidden{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -32,7 +32,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-o
 
 <style>
 #login{min-height:100vh;display:grid;place-items:center;padding:24px;position:relative}
-#login .lang{position:absolute;top:16px;right:16px}
+#login .seg{position:absolute;top:16px;right:16px}
 .lc{width:min(380px,100%);display:grid;gap:14px}
 .wm{font-size:28px;letter-spacing:.04em;text-align:center;text-transform:uppercase}
 .lc input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:0;background:var(--bg);color:var(--ink);padding:0 12px;font:16px "Helvetica Neue",Helvetica,Arial,sans-serif}
@@ -40,7 +40,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-o
 .big{color:var(--blue);font-size:clamp(28px,5vw,44px);text-transform:uppercase;line-height:1.08;text-align:center;margin:0 0 10px}
 </style>
 <section id="login">
-  <div class="lang" role="group" aria-label="Language"><button data-l="nl">NL</button><button data-l="en">EN</button></div>
+  <div class="seg" role="group" aria-label="Language"><button data-l="nl">NL</button><button data-l="en">EN</button></div>
   <form class="lc" id="lform">
     <p class="big" data-t="hero"></p>
     <p class="wm">Peak Guard</p>
@@ -70,17 +70,18 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-o
 main{max-width:1240px;margin:0 auto;padding:20px max(3vw,16px) 36px}
 .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:900px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.g4>.t,.g2>.t,.g3>.t{margin:0 -1px -1px 0}
-.k{display:grid;gap:10px;align-content:start;min-height:170px}
+main .t{margin:0 -1px -1px 0}
+.k{display:grid;gap:10px;align-content:start;min-height:170px;cursor:pointer;position:relative}
+.k.sel::after{content:"";position:absolute;left:-1px;right:-1px;bottom:-1px;height:5px;background:var(--ink)}
 .k .num{font-size:clamp(34px,4.4vw,56px);color:var(--blue)}
 .k .sub{font-size:13px;color:var(--mute)}
 .k.bad{background:var(--red);border-color:var(--red)}.k.bad .num,.k.bad .lbl,.k.bad .sub{color:#fff}
 .k.good{background:var(--blue);border-color:var(--blue)}.k.good .num,.k.good .lbl,.k.good .sub{color:#fff}
 .mt{height:6px;background:var(--soft)}.mt i{display:block;height:100%;width:0;background:var(--ink);transition:width .8s}
 .dots{display:flex;gap:3px}.dots i{flex:1;height:6px;background:var(--soft)}.dots i.on{background:var(--blue)}
-.mini{border:1px solid var(--line);background:none;color:var(--ink);font:12px "Helvetica Neue",Helvetica,Arial,sans-serif;text-transform:uppercase;letter-spacing:.05em;min-height:30px;padding:0 10px;cursor:pointer;white-space:nowrap}
+.mini{border:1px solid var(--line);background:var(--bg);color:var(--ink);font:12px "Helvetica Neue",Helvetica,Arial,sans-serif;text-transform:uppercase;letter-spacing:.05em;min-height:30px;padding:0 10px;cursor:pointer;white-space:nowrap}
 .mini.on{background:var(--blue);border-color:var(--blue);color:#fff}
-.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 </style>
 <div id="app" class="hidden">
 <div class="top">
@@ -89,8 +90,8 @@ main{max-width:1240px;margin:0 auto;padding:20px max(3vw,16px) 36px}
   <span class="lbl l">Peak Guard</span>
   <span class="wm">Bakkerij Haven</span>
   <div class="ctl">
-    <div class="lang" role="group" aria-label="Language"><button data-l="nl">NL</button><button data-l="en">EN</button></div>
-    <button class="bell" id="bell" aria-label="Notifications" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span class="badge" id="badge">2</span></button>
+    <div class="seg" role="group" aria-label="Language"><button data-l="nl">NL</button><button data-l="en">EN</button></div>
+    <button class="bell" id="bell" aria-label="Notifications" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span class="badge" id="badge">3</span></button>
     <button class="out" id="logout" data-t="logout"></button>
     <div class="panel hidden" id="panel"><div class="ph"><span class="lbl" data-t="notif"></span><button id="readAll" data-t="readall"></button></div><div id="nlist"></div></div>
   </div>
@@ -99,25 +100,55 @@ main{max-width:1240px;margin:0 auto;padding:20px max(3vw,16px) 36px}
 
 <main>
   <div class="g4">
-    <div class="t k"><div class="hd"><p class="lbl" data-t="credits"></p><button class="mini" id="topup"></button></div><span class="num" id="cr"></span><div class="dots" id="dots"></div><span class="sub" id="crS"></span></div>
-    <div class="t k"><p class="lbl" data-t="cap"></p><span class="num">97%</span><div class="mt"><i id="mt"></i></div><span class="sub" data-t="capS"></span></div>
-    <div class="t k bad" id="kPeak"><p class="lbl" data-t="next"></p><span class="num" id="pk"></span><span class="sub" id="pkS"></span></div>
-    <div class="t k"><p class="lbl" data-t="co2"></p><span class="num">2.6 t</span><span class="sub" id="co2S"></span></div>
+    <div class="t k" data-m="credits" tabindex="0" role="button"><div class="hd"><p class="lbl" data-t="credits"></p><button class="mini" id="topup"></button></div><span class="num" id="cr"></span><div class="dots" id="dots"></div><span class="sub" id="crS"></span></div>
+    <div class="t k" data-m="cap" tabindex="0" role="button"><p class="lbl" data-t="cap"></p><span class="num">97%</span><div class="mt"><i id="mt"></i></div><span class="sub" data-t="capS"></span></div>
+    <div class="t k bad" id="kPeak" data-m="kw" tabindex="0" role="button"><p class="lbl" data-t="tom"></p><span class="num" id="pk"></span><span class="sub" id="pkS"></span></div>
+    <div class="t k" data-m="co2" tabindex="0" role="button"><p class="lbl" data-t="co2"></p><span class="num" id="co2"></span><span class="sub" id="co2S"></span></div>
   </div>
 
 <style>
-.g2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
-@media(max-width:900px){.g2{grid-template-columns:minmax(0,1fr)}}
+.chart .hd{margin-bottom:8px}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ttl{font-size:20px;text-transform:uppercase;margin:6px 0 2px}
+.tag{font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;background:var(--red);color:#fff;white-space:nowrap}
+.tag.ok{background:var(--blue)}
+.lg{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:6px}.lg i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:6px}
+</style>
+  <section class="t chart">
+    <div class="hd">
+      <div class="tools">
+        <div class="seg" role="group" aria-label="Period" id="per"><button data-p="day" data-t="day"></button><button data-p="week">Week</button><button data-p="month" data-t="month"></button></div>
+        <div class="seg" role="group" aria-label="Metric" id="met"><button data-m="kw">kW</button><button data-m="cap" data-t="capB"></button><button data-m="credits">Credits</button><button data-m="co2">CO2</button></div>
+      </div>
+      <button class="mini" id="exp" data-t="export"></button>
+    </div>
+    <div class="hd"><div><p class="ttl" id="cTtl"></p><p class="lbl" id="cSub"></p></div><span class="tag" id="cTag"></span></div>
+    <div class="fig"><svg id="ch" role="img" aria-label="Chart"></svg></div>
+    <div class="lg" id="lg"></div>
+  </section>
+
+<style>
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.g3{grid-template-columns:minmax(0,1fr)}}
 .al{display:grid;gap:14px;align-content:start}
-.al h2{font-size:clamp(24px,3vw,34px);color:var(--red)}.al.ok h2{color:var(--blue)}
+.al h2{font-size:clamp(22px,2.6vw,30px);color:var(--red)}.al.ok h2{color:var(--blue)}
+.al.ok .tag{background:var(--blue)}
 .chip{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--soft);font-size:15px}
 .chip b{font-weight:400;color:var(--blue);white-space:nowrap}
-.fig{position:relative;min-height:250px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.tag{font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;background:var(--red);color:#fff;white-space:nowrap}
-.tag.ok,.al.ok .tag{background:var(--blue)}
 @keyframes flash{from{background:var(--soft)}to{background:var(--bg)}}.al.hl{animation:flash 1.2s}
+.phone{width:min(240px,100%);margin:12px auto 0;border-radius:28px;border:7px solid var(--ink);padding:14px 10px;display:grid;gap:8px;min-height:240px;align-content:start}
+.msg{max-width:90%;padding:9px 12px;border-radius:14px;font-size:13px;line-height:1.4}
+.msg.in{background:var(--soft)}.msg.out{background:var(--blue);color:#fff;justify-self:end}
+.from{font-size:11px;color:var(--mute);text-align:center;text-transform:uppercase;letter-spacing:.05em}
+.mail{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;display:grid;gap:8px}
+.mail .s{font-size:18px;text-transform:uppercase;line-height:1.15}
+.r{display:flex;justify-content:space-between;font-size:14px;padding:8px 0;border-top:1px solid var(--soft)}.r b{font-weight:400}
+.ch3{display:flex;gap:6px;flex-wrap:wrap}
+.ch3 button{min-height:34px;padding:0 12px;border:1px solid var(--line);background:none;color:var(--ink);font:12px "Helvetica Neue",Helvetica,Arial,sans-serif;text-transform:uppercase;letter-spacing:.05em;cursor:pointer}
+.ch3 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 </style>
-  <div class="g2">
+  <div class="g3">
     <section class="t al" id="al">
       <div class="hd"><span class="tag" id="aTag"></span><span class="lbl" data-t="action"></span></div>
       <h2 id="aH"></h2>
@@ -126,29 +157,6 @@ main{max-width:1240px;margin:0 auto;padding:20px max(3vw,16px) 36px}
       <p class="lbl" id="aL"></p>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="fix"></button><button class="btn ghost" id="use" data-t="use"></button></div>
     </section>
-    <section class="t">
-      <div class="hd"><span class="lbl" data-t="tomkw"></span><span class="tag" id="cTag"></span></div>
-      <div class="fig"><svg id="ch" role="img" aria-label="Forecast for tomorrow against the 150 kW limit"></svg></div>
-    </section>
-  </div>
-
-<style>
-.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(max-width:900px){.g3{grid-template-columns:minmax(0,1fr)}}
-.phone{width:min(240px,100%);margin:12px auto 0;border-radius:28px;border:7px solid var(--ink);padding:14px 10px;display:grid;gap:8px;min-height:250px;align-content:start}
-.msg{max-width:90%;padding:9px 12px;border-radius:14px;font-size:13px;line-height:1.4}
-.msg.in{background:var(--soft)}.msg.out{background:var(--blue);color:#fff;justify-self:end}
-.from{font-size:11px;color:var(--mute);text-align:center;text-transform:uppercase;letter-spacing:.05em}
-.mail{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;display:grid;gap:8px}
-.mail .s{font-size:18px;text-transform:uppercase;line-height:1.15}
-.r,.r2{display:flex;justify-content:space-between;font-size:14px;padding:8px 0;border-top:1px solid var(--soft)}
-.r b,.r2 b{font-weight:400}
-.ch3{display:flex;gap:6px;flex-wrap:wrap}
-.ch3 button{min-height:34px;padding:0 12px;border:1px solid var(--line);background:none;color:var(--ink);font:12px "Helvetica Neue",Helvetica,Arial,sans-serif;text-transform:uppercase;letter-spacing:.05em;cursor:pointer}
-.ch3 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.pro .num{font-size:44px;color:var(--blue);margin:8px 0;display:block}
-</style>
-  <div class="g3">
     <section class="t">
       <div class="hd"><span class="lbl" data-t="sms"></span><span class="tag ok" data-t="every"></span></div>
       <div class="phone"><span class="from" data-t="smsFrom"></span><div id="sms" style="display:grid;gap:8px"></div></div>
@@ -166,17 +174,24 @@ main{max-width:1240px;margin:0 auto;padding:20px max(3vw,16px) 36px}
       <p class="lbl" style="margin-top:16px" data-t="via"></p>
       <div class="ch3" style="margin-top:6px"><button aria-pressed="true">App</button><button aria-pressed="true" data-t="smsS"></button><button aria-pressed="true">E-mail</button></div>
     </section>
-    <section class="t pro">
-      <div class="hd"><span class="lbl" data-t="pass"></span><span class="tag ok" data-t="pre"></span></div>
-      <span class="num">€49<small style="font-size:14px;color:var(--mute)" data-t="pm"></small></span>
-      <div class="r2"><span data-t="p1"></span><b>150 kW</b></div>
-      <div class="r2"><span data-t="p2"></span><b>10</b></div>
-      <div class="r2"><span data-t="p3"></span><b>+1 credit</b></div>
-      <div class="r2"><span data-t="p4"></span><b>€30</b></div>
-      <div class="r2"><span data-t="p5"></span><b data-t="inc"></b></div>
-      <div class="r2"><span data-t="p6"></span><b data-t="opt"></b></div>
-    </section>
   </div>
+
+<style>
+.pass{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(6,minmax(0,1fr));align-items:end;gap:0}
+.pass>div{padding:4px 14px;border-left:1px solid var(--soft)}.pass>div:first-child{border-left:0;padding-left:0}
+.pass b{display:block;font-weight:400;font-size:18px;margin-top:4px}
+.pass .num{font-size:40px;color:var(--blue)}
+@media(max-width:900px){.pass{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pass>div{border-left:0;padding:0}}
+</style>
+  <section class="t pass">
+    <div><div class="hd"><span class="lbl" data-t="pass"></span><span class="tag ok" data-t="pre"></span></div><span class="num">€49</span><small style="color:var(--mute)" data-t="pm"></small></div>
+    <div><span class="lbl" data-t="p1"></span><b>150 kW</b></div>
+    <div><span class="lbl" data-t="p2"></span><b>10</b></div>
+    <div><span class="lbl" data-t="p3"></span><b>+1</b></div>
+    <div><span class="lbl" data-t="p4"></span><b>€30</b></div>
+    <div><span class="lbl" data-t="p5"></span><b data-t="inc"></b></div>
+    <div><span class="lbl" data-t="p6"></span><b data-t="opt"></b></div>
+  </section>
 </main>
 </div>
 
@@ -191,94 +206,184 @@ main{max-width:1240px;margin:0 auto;padding:20px max(3vw,16px) 36px}
 const $=id=>document.getElementById(id);
 const D={
 en:{hero:'Stop paying for peaks.',login:'Log in →',demo:'Demo, sample data',logout:'Log out',notif:'Notifications',readall:'Mark all as read',
-strip:'Peak Guard · Peak Pass 150 kW · alerts by app, SMS and e-mail',credits:'Peak credits',topup:'Top up',confirm:'Confirm 2 for €60',cap:'Capacity used',capS:'146 of 150 kW',next:'Next peak',co2:'CO2 this month',
-crS1:'+1 for a quiet Saturday',crS2:'+1 for green charging',pkS1:'Mon 07:00 · needs 8 credits',pkS2:'Mon 12:00 · no credits needed',co2S1:'Hotel De Wit order: 41 kg',co2S2:'−26 kg CO2 tomorrow',
-action:'Action for tomorrow',tag1:'Tomorrow',tag2:'Planned',aH1:'Over your limit at 07:00',aH2:'You stay within your limit',cause:'Cause: extra order for Hotel De Wit',
-o2:'Oven 2 at 09:00',ev:'Vans charge from 12:00',planned:'Planned',aL1:'No action: 8 credits, or €480 without Peak Pass',aL2:'€480 penalty avoided, credits kept',fix1:'Plan both →',fix2:'Send plan to my team',use:'Use credits',
-tomkw:'Tomorrow, kW',over:'12 kW over',within:'Within limit',limit:'LIMIT 150 KW',
+strip:'Peak Guard · Peak Pass 150 kW · alerts by app, SMS and e-mail',credits:'Peak credits',topup:'Top up',confirm:'Confirm 2 for €60',cap:'Capacity used',capS:'Highest this month: 146 of 150 kW',tom:"Tomorrow's peak",co2:'CO2 this month',
+crRun:'Runs out on {d} without a plan',crOk:'Enough until new credits on 1 Jan',pkS1:'Mon 07:00 · needs 8 credits',pkS2:'Mon 12:00 · within limit',co2S:'Forecast December {x} t',
+action:'Action for tomorrow',tag1:'Tomorrow',tag2:'Planned',aH1:'Over your limit at 07:00',aH2:'You stay within your limit',cause:'Cause: oven 2, mixers and vans start together',
+o2:'Oven 2 at 09:00',ev:'Vans charge from 12:00',planned:'Planned',aL1:'No action: 8 credits, or €480 without Peak Pass',aL2:'€480 penalty avoided. Next peaks: Mondays, 24 and 31 Dec',fix1:'Plan both →',fix2:'Plan all peaks this month →',fix3:'All peaks planned',use:'Use credits',
+day:'Day',month:'Month',capB:'Capacity',export:'Export',
+tDay:'Tomorrow, Mon 7 Dec',tWeek:'7 – 13 Dec',tMonth:'Until new credits on 1 Jan',
+sKw:'kW per 15 minutes',sKwD:'Highest kW per day',sCap:'% of your 150 kW limit',sCr:'Credit balance, credits renew on 1 Jan',sCo2:'kg CO2 per hour',sCo2D:'kg CO2 per day',
+over:'{n} kW over',daysOver:'{n} days over',within:'Within limit',maxPct:'Max {n}%',topNeed:'Top-up needed {d}',enough:'Enough until 1 Jan',total:'Total {x}',
+lgPlan:'Your plan',lgNo:'No action',lgLimit:'Limit',lgOver:'Over the limit',
 sms:'SMS, no app needed',every:'For everyone',smsFrom:'Peak Guard · Sun 18:00',r1:'Reply 1',r2:'Reply 2',
 in1:'Tomorrow 07:00 you go over 150 kW. 1 = oven 2 at 09:00, vans at 12:00 (+1 credit). 2 = use 8 credits.',in2:'You have 6 credits, 8 needed. Reply TOP to buy 2 for €60, or 1 to fix it.',in3:'Planned. You keep your credits and earn +1.',
 click:'1 click',mFrom:'From Peak Guard',mSub:'Tomorrow 07:00 you go over your limit.',via:'Send alerts by',smsS:'SMS',
-pass:'Your Peak Pass',pre:'Prepaid',pm:' / month',p1:'Limit',p2:'Credits included',p3:'Quiet or green day',p4:'Extra credit',p5:'CO2 report per order',p6:'Machine sensors',inc:'Included',opt:'Optional',
-n1:'Tomorrow 07:00 over your limit',n1b:'Planned: you stay within your limit',n1t:'Sun 18:00',n2:'+1 credit for a quiet Saturday',n2t:'Sat 22:00',n3:'Your November CO2 report is ready',n3t:'1 Dec',
-tPlanApp:'Planned. Your team gets an SMS at 06:30',tPlanSms:'Planned by SMS reply',tPlanMail:'Planned from the e-mail',tDone:'Already planned',tSent:'Plan sent to your team by SMS',tNeed:'Needs 8 credits, you have 6. Top up 2 for €60, or plan the fix for free.',tTop:'2 credits added. €60 on your next bill, nothing automatic',tOut:'You are logged out'},
+pass:'Your Peak Pass',pre:'Prepaid',pm:'per month',p1:'Limit',p2:'Credits a month',p3:'Quiet or green day',p4:'Extra credit',p5:'CO2 report per order',p6:'Machine sensors',inc:'Included',opt:'Optional',
+n1:'Tomorrow 07:00 over your limit',n1b:'Planned: you stay within your limit',n1t:'Sun 18:00',n2:'+1 credit for a quiet Saturday',n2t:'Sat 22:00',n3:'More peaks this month: Mondays, 24 and 31 Dec',n3t:'Sun 18:00',
+tPlanApp:'Planned. Your team gets an SMS at 06:30',tPlanSms:'Planned by SMS reply',tPlanMail:'Planned from the e-mail',tDone:'Already planned',tAll:'All peaks this month planned',tNeed:'Needs 8 credits, you have 6. Top up 2 for €60, or plan the fix for free.',tTop:'2 credits added. €60 on your next bill, nothing automatic',tOut:'You are logged out',tExp:'Exported {f}',
+dn:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mon:'Dec'},
 nl:{hero:'Stop met betalen voor pieken.',login:'Inloggen →',demo:'Demo, voorbeelddata',logout:'Uitloggen',notif:'Meldingen',readall:'Alles gelezen',
-strip:'Peak Guard · Peak Pass 150 kW · meldingen via app, sms en e-mail',credits:'Piektegoed',topup:'Opwaarderen',confirm:'Bevestig 2 voor €60',cap:'Capaciteit gebruikt',capS:'146 van 150 kW',next:'Volgende piek',co2:'CO2 deze maand',
-crS1:'+1 voor een rustige zaterdag',crS2:'+1 voor groen laden',pkS1:'ma 07:00 · kost 8 credits',pkS2:'ma 12:00 · geen credits nodig',co2S1:'Bestelling Hotel De Wit: 41 kg',co2S2:'−26 kg CO2 morgen',
-action:'Actie voor morgen',tag1:'Morgen',tag2:'Gepland',aH1:'Om 07:00 boven je limiet',aH2:'Je blijft binnen je limiet',cause:'Oorzaak: extra bestelling Hotel De Wit',
-o2:'Oven 2 om 09:00',ev:'Busjes laden vanaf 12:00',planned:'Gepland',aL1:'Niets doen: 8 credits, of €480 zonder Peak Pass',aL2:'€480 boete voorkomen, credits behouden',fix1:'Beide inplannen →',fix2:'Plan naar mijn team sturen',use:'Credits gebruiken',
-tomkw:'Morgen, kW',over:'12 kW te veel',within:'Binnen limiet',limit:'LIMIET 150 KW',
+strip:'Peak Guard · Peak Pass 150 kW · meldingen via app, sms en e-mail',credits:'Piektegoed',topup:'Opwaarderen',confirm:'Bevestig 2 voor €60',cap:'Capaciteit gebruikt',capS:'Hoogste deze maand: 146 van 150 kW',tom:'Piek morgen',co2:'CO2 deze maand',
+crRun:'Op op {d} zonder plan',crOk:'Genoeg tot nieuw tegoed op 1 jan',pkS1:'ma 07:00 · kost 8 credits',pkS2:'ma 12:00 · binnen limiet',co2S:'Verwacht december {x} t',
+action:'Actie voor morgen',tag1:'Morgen',tag2:'Gepland',aH1:'Om 07:00 boven je limiet',aH2:'Je blijft binnen je limiet',cause:'Oorzaak: oven 2, mixers en busjes starten tegelijk',
+o2:'Oven 2 om 09:00',ev:'Busjes laden vanaf 12:00',planned:'Gepland',aL1:'Niets doen: 8 credits, of €480 zonder Peak Pass',aL2:'€480 boete voorkomen. Volgende pieken: maandagen, 24 en 31 dec',fix1:'Beide inplannen →',fix2:'Alle pieken van deze maand inplannen →',fix3:'Alle pieken ingepland',use:'Credits gebruiken',
+day:'Dag',month:'Maand',capB:'Capaciteit',export:'Exporteren',
+tDay:'Morgen, ma 7 dec',tWeek:'7 – 13 dec',tMonth:'Tot nieuw tegoed op 1 jan',
+sKw:'kW per kwartier',sKwD:'Hoogste kW per dag',sCap:'% van je limiet van 150 kW',sCr:'Saldo credits, nieuw tegoed op 1 jan',sCo2:'kg CO2 per uur',sCo2D:'kg CO2 per dag',
+over:'{n} kW te veel',daysOver:'{n} dagen te veel',within:'Binnen limiet',maxPct:'Max {n}%',topNeed:'Opwaarderen nodig {d}',enough:'Genoeg tot 1 jan',total:'Totaal {x}',
+lgPlan:'Jouw plan',lgNo:'Niets doen',lgLimit:'Limiet',lgOver:'Boven de limiet',
 sms:'Sms, geen app nodig',every:'Voor iedereen',smsFrom:'Peak Guard · zo 18:00',r1:'Antwoord 1',r2:'Antwoord 2',
 in1:'Morgen 07:00 ga je over 150 kW. 1 = oven 2 om 09:00, busjes om 12:00 (+1 credit). 2 = 8 credits gebruiken.',in2:'Je hebt 6 credits, 8 nodig. Antwoord TOP voor 2 extra (€60), of 1 om het op te lossen.',in3:'Gepland. Je houdt je credits en krijgt +1.',
 click:'1 klik',mFrom:'Van Peak Guard',mSub:'Morgen 07:00 ga je over je limiet.',via:'Meldingen via',smsS:'Sms',
-pass:'Jouw Peak Pass',pre:'Vooruitbetaald',pm:' / maand',p1:'Limiet',p2:'Credits inbegrepen',p3:'Rustige of groene dag',p4:'Extra credit',p5:'CO2-rapport per bestelling',p6:'Machinesensoren',inc:'Inbegrepen',opt:'Optioneel',
-n1:'Morgen 07:00 boven je limiet',n1b:'Gepland: je blijft binnen je limiet',n1t:'zo 18:00',n2:'+1 credit voor een rustige zaterdag',n2t:'za 22:00',n3:'Je CO2-rapport van november is klaar',n3t:'1 dec',
-tPlanApp:'Gepland. Je team krijgt om 06:30 een sms',tPlanSms:'Gepland via sms',tPlanMail:'Gepland vanuit de e-mail',tDone:'Al gepland',tSent:'Plan per sms naar je team gestuurd',tNeed:'Je hebt 8 credits nodig en 6 over. Waardeer 2 op voor €60, of plan de oplossing gratis.',tTop:'2 credits erbij. €60 op je volgende rekening, niets automatisch',tOut:'Je bent uitgelogd'}};
+pass:'Jouw Peak Pass',pre:'Vooruitbetaald',pm:'per maand',p1:'Limiet',p2:'Credits per maand',p3:'Rustige of groene dag',p4:'Extra credit',p5:'CO2-rapport per bestelling',p6:'Machinesensoren',inc:'Inbegrepen',opt:'Optioneel',
+n1:'Morgen 07:00 boven je limiet',n1b:'Gepland: je blijft binnen je limiet',n1t:'zo 18:00',n2:'+1 credit voor een rustige zaterdag',n2t:'za 22:00',n3:'Meer pieken deze maand: maandagen, 24 en 31 dec',n3t:'zo 18:00',
+tPlanApp:'Gepland. Je team krijgt om 06:30 een sms',tPlanSms:'Gepland via sms',tPlanMail:'Gepland vanuit de e-mail',tDone:'Al gepland',tAll:'Alle pieken van deze maand ingepland',tNeed:'Je hebt 8 credits nodig en 6 over. Waardeer 2 op voor €60, of plan de oplossing gratis.',tTop:'2 credits erbij. €60 op je volgende rekening, niets automatisch',tOut:'Je bent uitgelogd',tExp:'Geëxporteerd: {f}',
+dn:['zo','ma','di','wo','do','vr','za'],mon:'dec'}};
 let lang='en';try{lang=localStorage.getItem('pg-lang')||((navigator.language||'').startsWith('nl')?'nl':'en')}catch(e){}
-const T=k=>D[lang][k]??k;
-const LIM=150;
-function prof(o2,ev){const a=[];for(let i=0;i<96;i++){const h=i/4;let k=(h<5||h>=20)?35:40;if(h>=5&&h<13)k+=45;if(h>=o2&&h<o2+6)k+=40;if(h>=6.5&&h<9)k+=15;if(h>=ev&&h<ev+3)k+=22;a.push(k)}return a}
-const BASE=prof(7,7),FIX=prof(9,12);
-let done=false,credits=6,sms=['in1'],unread=2,pend=false,ptimer;
-let tt;function toast(k){const e=$('toast');e.textContent=T(k);e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3000)}
+const T=(k,v)=>{let s=D[lang][k]??k;if(v)for(const a in v)s=s.replace('{'+a+'}',v[a]);return s};
+const fmtD=d=>`${D[lang].dn[new Date(2026,11,d).getDay()]} ${d} ${D[lang].mon}`;
 
-const s=$('ch');
-function draw(){const W=s.clientWidth,H=s.clientHeight;if(!W)return;const cur=done?FIX:BASE;const L=34,R=8,T0=18,B=26,ym=180,pw=W-L-R,ph=H-T0-B;
- const x=i=>L+i/96*pw,y=v=>T0+ph-v/ym*ph,ly=y(LIM);
- const ln=p=>p.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}L${x(i+1).toFixed(1)} ${y(v).toFixed(1)}`).join('');
- const ar=`${ln(cur)}L${x(96)} ${y(0)}L${x(0)} ${y(0)}Z`;
- let g='';for(const v of [0,50,100,150])g+=`<text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".5">${v}</text>`;
- for(const h of [0,6,12,18,24])g+=`<text x="${x(h*4)}" y="${H-6}" text-anchor="${h?h===24?'end':'middle':'start'}" font-size="11" fill="currentColor" opacity=".5">${String(h).padStart(2,'0')}:00</text>`;
- s.innerHTML=`<defs><clipPath id="u"><rect x="0" y="${ly}" width="${W}" height="${H}"/></clipPath><clipPath id="o"><rect x="0" y="0" width="${W}" height="${ly}"/></clipPath></defs>${g}
- <path d="${ar}" fill="#0441EA" clip-path="url(#u)"/><path d="${ar}" fill="#E0322B" clip-path="url(#o)"/>
- ${done?`<path d="${ln(BASE)}" fill="none" stroke="#9a9a9a" stroke-width="1.5" stroke-dasharray="4 4"/>`:''}
- <line x1="${L}" x2="${W-R}" y1="${ly}" y2="${ly}" stroke-width="2" stroke-dasharray="6 5" style="stroke:var(--ink)"/>
- <text x="${W-R}" y="${ly-6}" text-anchor="end" font-size="11" letter-spacing="1" fill="currentColor">${T('limit')}</text>`}
+/* ---- model: one bakery, December 2026, credits renew 1 Jan ---- */
+const LIM=150,QUIET=120,CAP=10,START=6;
+const co2i=h=>h<6?330:h<9?360:h<11?260:h<15?170:h<17?260:h<21?390:340; /* g CO2 per kWh, sample */
+function prof(o){const a=[];for(let i=0;i<96;i++){const h=i/4;let k;
+ if(o.closed)k=20;else if(o.sun)k=(h>=6&&h<12)?80:35;else{k=(h<5||h>=20)?35:40;if(h>=5&&h<13)k+=45;if(o.o2!=null&&h>=o.o2&&h<o.o2+6)k+=40;if(h>=6.5&&h<9)k+=15;if(o.ev!=null&&h>=o.ev&&h<o.ev+3)k+=22;if(o.fry&&h>=10&&h<16)k+=20}
+ a.push(k)}return a}
+function dayType(d){const w=new Date(2026,11,d).getDay();if(d===25||d===26)return 'closed';if(d===31)return 'oli';if(d===24||w===1)return 'peak';if(w===6)return 'sat';if(w===0)return 'sun';return 'wd'}
+function dayProf(d,plan){const t=dayType(d);
+ if(t==='closed')return prof({closed:1});if(t==='sun')return prof({sun:1});if(t==='sat')return prof({});
+ if(t==='wd')return prof({o2:8,ev:13});
+ if(t==='oli')return plan?prof({o2:9,ev:14,fry:1}):prof({o2:7,ev:7,fry:1});
+ return plan?prof({o2:9,ev:12}):prof({o2:7,ev:7})}
+const isPeakDay=d=>['peak','oli'].includes(dayType(d));
+const mx=a=>Math.max(...a),overQ=a=>a.filter(v=>v>LIM).length;
+const kg=a=>a.reduce((s,k,i)=>s+k*.25*co2i(i/4),0)/1000;
+const DAYS=Array.from({length:25},(_,i)=>7+i);
+
+let done=false,all=false,credits=START,sms=['in1'],unread=3,pend=false,ptimer,per='day',met='kw';
+const planned=d=>all?isPeakDay(d):(done&&d===7);
+function balance(usePlan){let b=credits,out=[];for(const d of DAYS){const p=dayProf(d,usePlan&&planned(d));const m=mx(p);
+ b+= (m<QUIET?1:0) - overQ(p) + (usePlan&&planned(d)?1:0); b=Math.min(b,CAP); out.push(b)}return out}
+const soFar=[1,2,3,4,5,6].reduce((s,d)=>s+kg(dayProf(d,false)),0)/1000;
+
+let tt;function toast(k,v){const e=$('toast');e.textContent=T(k,v);e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3200)}
+
+/* ---- chart ---- */
+const s=$('ch');let cdata=[];
+function nice(v){const p=10**Math.floor(Math.log10(v)),n=v/p;return (n<=1?1:n<=2?2:n<=5?5:10)*p}
+function axes(W,H,L,R,Tp,B,ymin,ymax,step,fmt){let g='';const y=v=>Tp+(H-Tp-B)*(1-(v-ymin)/(ymax-ymin));
+ for(let v=Math.ceil(ymin/step)*step;v<=ymax+1e-9;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".08"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".55">${fmt?fmt(v):v}</text>`;return [g,y]}
+function draw(){const W=s.clientWidth,H=s.clientHeight;if(!W)return;const nar=W<560,L=42,R=10,Tp=16,B=26;let g='';
+ const pw=W-L-R;
+ if(per==='day'&&(met==='kw'||met==='cap')){
+  const pct=met==='cap',sc=v=>pct?v/LIM*100:v,cur=dayProf(7,planned(7)).map(sc),base=dayProf(7,false).map(sc),thr=pct?100:LIM,ymax=pct?120:180;
+  const [ax,y]=axes(W,H,L,R,Tp,B,0,ymax,pct?20:50,pct?v=>v+'%':null);g+=ax;const x=i=>L+i/96*pw,ly=y(thr);
+  const ln=p=>p.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}L${x(i+1).toFixed(1)} ${y(v).toFixed(1)}`).join('');
+  const ar=`${ln(cur)}L${x(96)} ${y(0)}L${x(0)} ${y(0)}Z`;
+  g+=`<defs><clipPath id="u"><rect x="0" y="${ly}" width="${W}" height="${H}"/></clipPath><clipPath id="o"><rect x="0" y="0" width="${W}" height="${ly}"/></clipPath></defs><path d="${ar}" fill="#0441EA" clip-path="url(#u)"/><path d="${ar}" fill="#E0322B" clip-path="url(#o)"/>`;
+  if(planned(7))g+=`<path d="${ln(base)}" fill="none" stroke="#9a9a9a" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+  g+=`<line x1="${L}" x2="${W-R}" y1="${ly}" y2="${ly}" stroke-width="2" stroke-dasharray="6 5" style="stroke:var(--ink)"/>`;
+  for(const h of [0,6,12,18,24])g+=`<text x="${x(h*4)}" y="${H-6}" text-anchor="${h?h===24?'end':'middle':'start'}" font-size="11" fill="currentColor" opacity=".55">${String(h).padStart(2,'0')}:00</text>`;
+  cdata=cur.map((v,i)=>[`${String(Math.floor(i/4)).padStart(2,'0')}:${String(i%4*15).padStart(2,'0')}`,Math.round(v)]);
+  legend([[ '#0441EA',T('lgPlan')],['#E0322B',T('lgOver')],planned(7)?['#9a9a9a',T('lgNo')]:null,['ink',T('lgLimit')]]);
+ } else if(met==='credits'){
+  let xs,A,Bn,lab;
+  if(per==='day'){xs=Array.from({length:97},(_,i)=>i);const no=dayProf(7,false),pl=dayProf(7,planned(7));let a=credits,b=credits;A=[a];Bn=[b];
+   for(let i=0;i<96;i++){a-=pl[i]>LIM?1:0;if(planned(7)&&i===48)a+=1;b-=no[i]>LIM?1:0;A.push(a);Bn.push(b)}lab=i=>i%24===0?`${String(i/4).padStart(2,'0')}:00`:'';}
+  else{const n=per==='week'?7:25;const pa=balance(true).slice(0,n),na=balance(false).slice(0,n);A=[credits,...pa];Bn=[credits,...na];xs=A.map((_,i)=>i);
+   lab=i=>{if(i===0)return '';const d=DAYS[i-1];return per==='week'||(i-1)%(nar?6:3)===0?(per==='week'?`${D[lang].dn[new Date(2026,11,d).getDay()]} ${d}`:`${d}`):''}}
+  const lo=Math.min(-2,...A,...Bn),hi=CAP+1,step=nice((hi-lo)/5);const [ax,y]=axes(W,H,L,R,Tp,B,lo,hi,step);g+=ax;const N=xs.length-1,x=i=>L+i/N*pw;
+  g+=`<rect x="${L}" y="${y(0)}" width="${pw}" height="${y(lo)-y(0)}" fill="#E0322B" opacity=".08"/><line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" style="stroke:var(--ink)" stroke-width="1.5"/>`;
+  const st=a=>a.map((v,i)=>`${i?'L'+x(i).toFixed(1)+' '+y(a[i-1]).toFixed(1)+'L':'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('');
+  g+=`<path d="${st(A)}" fill="none" stroke="#0441EA" stroke-width="3"/><path d="${st(Bn)}" fill="none" stroke="#E0322B" stroke-width="2" stroke-dasharray="6 4"/>`;
+  xs.forEach(i=>{const t=lab(i);if(t)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".55">${t}</text>`});
+  cdata=A.map((v,i)=>[per==='day'?(i===0?'start':`${String(Math.floor((i-1)/4)).padStart(2,'0')}:${String((i-1)%4*15).padStart(2,'0')}`):(i===0?'start':`${DAYS[i-1]} Dec`),v,Bn[i]]);
+  legend([['#0441EA',T('lgPlan')],['#E0322B',T('lgNo')]]);
+ } else {
+  let vals,labs,thr=null,ymax,fmt=null,red=()=>false;
+  if(per==='day'){const p=dayProf(7,planned(7));vals=Array.from({length:24},(_,h)=>p.slice(h*4,h*4+4).reduce((s,k,j)=>s+k*.25*co2i(h)/1000,0));labs=vals.map((_,h)=>h%6===0?`${String(h).padStart(2,'0')}:00`:'');}
+  else{const n=per==='week'?7:25,ds=DAYS.slice(0,n),ps=ds.map(d=>dayProf(d,planned(d)));
+   vals=met==='kw'?ps.map(mx):met==='cap'?ps.map(p=>mx(p)/LIM*100):ps.map(kg);
+   labs=ds.map((d,i)=>per==='week'?`${D[lang].dn[new Date(2026,11,d).getDay()]} ${d}`:(i%(nar?6:3)===0?`${d}`:''));
+   if(met!=='co2'){thr=met==='kw'?LIM:100;red=v=>v>thr}}
+  ymax=thr?(met==='kw'?180:120):nice(Math.max(...vals)*1.15/4)*4;if(met==='cap')fmt=v=>v+'%';
+  const [ax,y]=axes(W,H,L,R,Tp,B,0,ymax,thr?(met==='kw'?50:20):ymax/4,fmt);g+=ax;
+  const n=vals.length,bw=pw/n,gap=Math.min(6,bw*.25);
+  vals.forEach((v,i)=>{g+=`<rect x="${L+i*bw+gap/2}" y="${y(v)}" width="${bw-gap}" height="${y(0)-y(v)}" fill="${red(v)?'#E0322B':'#0441EA'}"/>`;if(labs[i])g+=`<text x="${L+i*bw+bw/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".55">${labs[i]}</text>`});
+  if(thr)g+=`<line x1="${L}" x2="${W-R}" y1="${y(thr)}" y2="${y(thr)}" stroke-width="2" stroke-dasharray="6 5" style="stroke:var(--ink)"/>`;
+  cdata=vals.map((v,i)=>[per==='day'?`${String(i).padStart(2,'0')}:00`:`${DAYS[i]} Dec`,Math.round(v*10)/10]);
+  legend(thr?[['#0441EA',T('lgPlan')],['#E0322B',T('lgOver')],['ink',T('lgLimit')]]:[['#0441EA','CO2']]);
+ }
+ s.innerHTML=g}
+function legend(items){$('lg').innerHTML=items.filter(Boolean).map(([c,t])=>`<span><i style="background:${c==='ink'?'var(--ink)':c}"></i>${t}</span>`).join('')}
 const ro=new ResizeObserver(draw);ro.observe(s);
+
+function chartText(){
+ const n=per==='week'?7:25,ds=per==='day'?[7]:DAYS.slice(0,n);
+ $('cTtl').textContent=T(per==='day'?'tDay':per==='week'?'tWeek':'tMonth');
+ $('cSub').textContent=T(met==='kw'?(per==='day'?'sKw':'sKwD'):met==='cap'?'sCap':met==='credits'?'sCr':(per==='day'?'sCo2':'sCo2D'));
+ let tag,ok=true;
+ if(met==='kw'||met==='cap'){if(per==='day'){const m=mx(dayProf(7,planned(7)));ok=m<=LIM;tag=met==='kw'?(ok?T('within'):T('over',{n:m-LIM})):T('maxPct',{n:Math.round(m/LIM*100)})}
+  else{const c=ds.filter(d=>mx(dayProf(d,planned(d)))>LIM).length;ok=!c;tag=met==='kw'?(ok?T('within'):T('daysOver',{n:c})):T('maxPct',{n:Math.round(Math.max(...ds.map(d=>mx(dayProf(d,planned(d)))))/LIM*100)})}}
+ else if(met==='credits'){const b=balance(true).slice(0,per==='day'?1:n),i=b.findIndex(v=>v<0);ok=i<0;tag=ok?T('enough'):T('topNeed',{d:fmtD(DAYS[i])})}
+ else{const t=ds.reduce((s,d)=>s+kg(dayProf(d,planned(d))),0);tag=T('total',{x:t>=1000?(t/1000).toFixed(1)+' t':Math.round(t)+' kg'})}
+ $('cTag').textContent=tag;$('cTag').className='tag'+(ok?' ok':'')}
 
 function render(){
  document.documentElement.lang=lang;
  document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=T(e.dataset.t)});
  document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
+ document.querySelectorAll('#per button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===per));
+ document.querySelectorAll('#met button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===met));
+ document.querySelectorAll('.k').forEach(k=>k.classList.toggle('sel',k.dataset.m===met));
  $('cr').textContent=credits;$('dots').innerHTML=Array.from({length:10},(_,i)=>`<i class="${i<credits?'on':''}"></i>`).join('');
- $('crS').textContent=T(done?'crS2':'crS1');
+ const b=balance(true),bi=b.findIndex(v=>v<0);$('crS').textContent=bi<0?T('crOk'):T('crRun',{d:fmtD(DAYS[bi])});
  $('topup').textContent=T(pend?'confirm':'topup');$('topup').classList.toggle('on',pend);
- $('kPeak').className='t k '+(done?'good':'bad');$('pk').textContent=done?'147 kW':'162 kW';$('pkS').textContent=T(done?'pkS2':'pkS1');
- $('co2S').textContent=T(done?'co2S2':'co2S1');
+ $('kPeak').className='t k '+(done?'good':'bad')+(met==='kw'?' sel':'');$('pk').textContent=mx(dayProf(7,planned(7)))+' kW';$('pkS').textContent=T(done?'pkS2':'pkS1');
+ const fc=soFar+DAYS.reduce((s,d)=>s+kg(dayProf(d,planned(d))),0)/1000;$('co2').textContent=soFar.toFixed(1)+' t';$('co2S').textContent=T('co2S',{x:fc.toFixed(1)});
  $('al').classList.toggle('ok',done);$('aTag').textContent=T(done?'tag2':'tag1');$('aH').textContent=T(done?'aH2':'aH1');
  $('aC').innerHTML=`<div class="chip">${T('o2')}<b>${done?T('planned'):'−40 kW'}</b></div><div class="chip">${T('ev')}<b>+1 credit</b></div>`;
- $('aL').textContent=T(done?'aL2':'aL1');$('fix').textContent=T(done?'fix2':'fix1');$('use').classList.toggle('hidden',done);
- $('cTag').textContent=T(done?'within':'over');$('cTag').className='tag'+(done?' ok':'');
+ $('aL').textContent=T(done?'aL2':'aL1');$('fix').textContent=T(!done?'fix1':all?'fix3':'fix2');$('fix').disabled=all;$('use').classList.toggle('hidden',done);
  $('sms').innerHTML=sms.map(k=>k.startsWith('out')?`<div class="msg out">${k.slice(3)}</div>`:`<div class="msg in">${T(k)}</div>`).join('');
  ['r1','r2'].forEach(id=>$(id).disabled=done);$('mBtn').textContent=T(done?'planned':'fix1');$('mBtn').disabled=done;
  $('badge').textContent=unread;$('badge').classList.toggle('hidden',!unread);
- const N=[[done?'n1b':'n1','n1t',done?'':'r'],['n2','n2t',''],['n3','n3t','']];
- $('nlist').innerHTML=N.map(([a,b,c],i)=>`<button class="nt ${i<unread?'':'read'}" data-i="${i}"><i class="${c}"></i><span>${T(a)}<small>${T(b)}</small></span></button>`).join('');
- draw()}
+ const N=[[done?'n1b':'n1','n1t',done?'':'r'],['n3','n3t',all?'':'r'],['n2','n2t','']];
+ $('nlist').innerHTML=N.map(([a,c2,c],i)=>`<button class="nt ${i<unread?'':'read'}" data-i="${i}"><i class="${c}"></i><span>${T(a)}<small>${T(c2)}</small></span></button>`).join('');
+ chartText();draw()}
 
-function plan(src){if(done){toast('tDone');return}done=true;credits+=1;if(src==='sms')sms.push('out1');sms.push('in3');unread=Math.max(unread,1);render();
+function plan(src){if(done){toast('tDone');return}done=true;credits+=1;if(src==='sms')sms.push('out1');sms.push('in3');render();
  toast(src==='sms'?'tPlanSms':src==='mail'?'tPlanMail':'tPlanApp')}
-$('fix').addEventListener('click',()=>done?toast('tSent'):plan('app'));
-$('use').addEventListener('click',()=>{if(credits<8)toast('tNeed')});
+$('fix').addEventListener('click',()=>{if(!done)return plan('app');all=true;per='month';met='credits';render();toast('tAll')});
+$('use').addEventListener('click',()=>toast('tNeed'));
 $('r1').addEventListener('click',()=>plan('sms'));
 $('r2').addEventListener('click',()=>{if(!sms.includes('in2')){sms.push('out2','in2');render()}});
 $('mBtn').addEventListener('click',()=>plan('mail'));
-$('topup').addEventListener('click',()=>{if(!pend){pend=true;render();ptimer=setTimeout(()=>{pend=false;render()},4000);return}
- clearTimeout(ptimer);pend=false;credits=Math.min(10,credits+2);render();toast('tTop')});
+$('topup').addEventListener('click',e=>{e.stopPropagation();if(!pend){pend=true;render();ptimer=setTimeout(()=>{pend=false;render()},4000);return}
+ clearTimeout(ptimer);pend=false;credits=Math.min(CAP,credits+2);render();toast('tTop')});
 document.querySelectorAll('.ch3 button').forEach(b=>b.addEventListener('click',()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')));
+document.querySelectorAll('#per button').forEach(b=>b.addEventListener('click',()=>{per=b.dataset.p;render()}));
+document.querySelectorAll('#met button').forEach(b=>b.addEventListener('click',()=>{met=b.dataset.m;render()}));
+document.querySelectorAll('.k').forEach(k=>{const go=()=>{met=k.dataset.m;if(met==='kw')per='day';render();document.querySelector('.chart').scrollIntoView({behavior:'smooth',block:'nearest'})};
+ k.addEventListener('click',go);k.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})});
+$('exp').addEventListener('click',()=>{const f=`peak-guard-${per}-${met}.csv`;
+ const head=met==='credits'?'time,your_plan,no_action':'time,value';const csv=[head,...cdata.map(r=>r.join(','))].join('\n');
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=f;document.body.appendChild(a);a.click();a.remove()}catch(e){}
+ toast('tExp',{f})});
 
 const panel=$('panel'),bell=$('bell');
 function openPanel(o){panel.classList.toggle('hidden',!o);bell.setAttribute('aria-expanded',o)}
 bell.addEventListener('click',e=>{e.stopPropagation();openPanel(panel.classList.contains('hidden'))});
 $('readAll').addEventListener('click',e=>{e.stopPropagation();unread=0;render()});
-$('nlist').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('.nt');if(!b)return;unread=Math.max(0,unread-1);render();openPanel(false);
- if(b.dataset.i==='0'){const a=$('al');a.scrollIntoView({behavior:'smooth',block:'center'});a.classList.remove('hl');void a.offsetWidth;a.classList.add('hl')}});
+$('nlist').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('.nt');if(!b)return;unread=Math.max(0,unread-1);openPanel(false);
+ if(b.dataset.i==='0'){render();const a=$('al');a.scrollIntoView({behavior:'smooth',block:'center'});a.classList.remove('hl');void a.offsetWidth;a.classList.add('hl')}
+ else if(b.dataset.i==='1'){per='month';met='kw';render();document.querySelector('.chart').scrollIntoView({behavior:'smooth',block:'start'})}
+ else{per='month';met='credits';render();document.querySelector('.chart').scrollIntoView({behavior:'smooth',block:'start'})}});
 document.addEventListener('click',e=>{if(!panel.contains(e.target)&&!bell.contains(e.target))openPanel(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')openPanel(false)});
 
 document.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.l;try{localStorage.setItem('pg-lang',lang)}catch(e){}render()}));
-$('lform').addEventListener('submit',e=>{e.preventDefault();$('login').classList.add('hidden');$('app').classList.remove('hidden');window.scrollTo(0,0);requestAnimationFrame(()=>{$('mt').style.width='97%';draw()})});
-$('logout').addEventListener('click',()=>{openPanel(false);$('app').classList.add('hidden');$('login').classList.remove('hidden');$('mt').style.width='0';done=false;credits=6;sms=['in1'];unread=2;pend=false;render();window.scrollTo(0,0);toast('tOut')});
+$('lform').addEventListener('submit',e=>{e.preventDefault();$('login').classList.add('hidden');$('app').classList.remove('hidden');window.scrollTo(0,0);requestAnimationFrame(()=>{$('mt').style.width='97%';render()})});
+$('logout').addEventListener('click',()=>{openPanel(false);$('app').classList.add('hidden');$('login').classList.remove('hidden');$('mt').style.width='0';done=false;all=false;credits=START;sms=['in1'];unread=3;pend=false;per='day';met='kw';render();window.scrollTo(0,0);toast('tOut')});
 render();
 }
 </script>
