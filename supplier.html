@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peak Guard supplier</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE internal, numbers first, same minimal bakery look as the customer app
+   IDEA the supplier side of the capacity budget: money in, energy spread, few calls
+   PICTURE 4 tiles, then funnel, channels and who to call
+   COLOUR and TYPE white, near black, one blue; red only for "call"; Helvetica
+   LAYOUT strip, bar, tiles, three panels */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0d);--ink:light-dark(#030303,#f2f2f2);--mute:light-dark(#6b6b6b,#a0a0a0);--line:light-dark(#030303,#f2f2f2);--soft:light-dark(#e6e6e6,#2a2a2e);--blue:#0441EA;--red:#E0322B}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
+.num{font-weight:400;line-height:1.05;font-size:clamp(34px,4.4vw,56px);color:var(--blue)}
+.t{border:1px solid var(--line);padding:18px;margin:0 -1px -1px 0}
+.lbl{font-size:12px;color:var(--mute);margin:0;text-transform:uppercase;letter-spacing:.05em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.strip{background:var(--ink);color:var(--bg);text-align:center;padding:7px 16px;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:14px max(3vw,16px);border-bottom:1px solid var(--line);gap:12px}
+.wm{font-size:22px;letter-spacing:.04em;text-transform:uppercase}
+main{max-width:1240px;margin:0 auto;padding:20px max(3vw,16px) 36px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:minmax(0,1fr)}}
+.k{display:grid;gap:10px;align-content:start;min-height:160px}.k .sub{font-size:13px;color:var(--mute)}
+.k.good{background:var(--blue);border-color:var(--blue)}.k.good .num,.k.good .lbl,.k.good .sub{color:#fff}
+.fun{display:grid;gap:10px;margin-top:14px}
+.fr{display:grid;grid-template-columns:80px minmax(0,1fr) 48px;gap:10px;align-items:center;font-size:14px}
+.fr i{display:block;height:18px;background:var(--blue)}.fr b{text-align:right;font-weight:400;white-space:nowrap}
+.rr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--soft);font-size:14px}
+.tag{font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;white-space:nowrap}
+</style>
+<div class="strip">Internal · supplier view · pilot with 18 customers</div>
+<header class="bar"><span class="lbl">Peak Guard</span><span class="wm">Supplier</span><span class="lbl" style="justify-self:end">Account management</span></header>
+<main>
+  <div class="g4">
+    <div class="t k good"><p class="lbl">Prepaid Peak Pass</p><span class="num">€882</span><span class="sub">per month, 18 × €49</span></div>
+    <div class="t k"><p class="lbl">Top-ups</p><span class="num">€1,140</span><span class="sub">38 credits this month</span></div>
+    <div class="t k"><p class="lbl">Moved to green hours</p><span class="num">41 MWh</span><span class="sub">cheaper to buy, less CO2</span></div>
+    <div class="t k"><p class="lbl">Peaks over limit</p><span class="num">−38%</span><span class="sub">vs. before the pilot</span></div>
+  </div>
+  <div class="g3">
+    <section class="t"><span class="lbl">Alert funnel</span><div class="fun" id="fun"></div><p class="lbl" style="margin-top:14px">Opt-outs 1 · Complaints 0 · Calls this week 3</p></section>
+    <section class="t"><span class="lbl">Actions by channel</span><div class="fun" id="chn"></div></section>
+    <section class="t"><span class="lbl">At risk tomorrow · only call who didn't react</span><div id="risk"></div></section>
+  </div>
+  <p class="lbl">Sample pilot data</p>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const bars=(el,rows,max)=>{el.innerHTML=rows.map(([n,v,u])=>`<div class="fr"><span>${n}</span><i style="width:${v/max*100}%"></i><b>${v}${u||''}</b></div>`).join('')};
+bars($('fun'),[['Sent',41],['Opened',36],['Planned',28],['Avoided',24]],41);
+bars($('chn'),[['SMS',52,'%'],['App',31,'%'],['E-mail',17,'%']],60);
+$('risk').innerHTML=[['Koelhuis Noord','No reply','Call','#E0322B','#fff'],['Bakkerij Haven','Planned by SMS','Done','#0441EA','#fff'],['Groen Logistiek','Opened alert','Wait','#6b6b6b','#fff'],['Metaal Oost','Planned in app','Done','#0441EA','#fff']].map(r=>`<div class="rr"><span>${r[0]}</span><span style="color:var(--mute)">${r[1]}</span><span class="tag" style="background:${r[3]};color:${r[4]}">${r[2]}</span></div>`).join('');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peak Guard</title>
+<style>
+/* VOICE a calm Amsterdam bakery: few words, uppercase labels, big numbers
+   IDEA a capacity budget like prepaid credit, read in 3 seconds
+   PICTURE the tile grid with one red tile, the forecast and the SMS phone
+   COLOUR and TYPE white, near black, one strong blue; red only for "over"; Helvetica
+   LAYOUT blue strip, centred wordmark, 4 tiles, alert + chart, SMS / e-mail / pass */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0d);--ink:light-dark(#030303,#f2f2f2);--mute:light-dark(#6b6b6b,#a0a0a0);--line:light-dark(#030303,#f2f2f2);--soft:light-dark(#e6e6e6,#2a2a2e);--blue:#0441EA;--red:#E0322B;--ok:#0441EA}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:400;margin:0;line-height:1.05;text-transform:uppercase}.num{font-weight:400;margin:0;line-height:1.05}
+.up{text-transform:uppercase;letter-spacing:.05em;font-size:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--line);background:var(--ink);color:var(--bg);font:13px "Helvetica Neue",Helvetica,Arial,sans-serif;text-transform:uppercase;letter-spacing:.05em;cursor:pointer;border-radius:0}
+.btn.ghost,.btn.lime{background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.4}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.t{background:var(--bg);border:1px solid var(--line);padding:18px}
+.lbl{font-size:12px;color:var(--mute);margin:0;text-transform:uppercase;letter-spacing:.05em}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#login{min-height:100vh;display:grid;place-items:center;padding:24px}
+.lc{width:min(380px,100%);display:grid;gap:14px}
+.wm{font-size:28px;letter-spacing:.04em;text-align:center;text-transform:uppercase}
+.lc input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:0;background:var(--bg);color:var(--ink);padding:0 12px;font:16px "Helvetica Neue",Helvetica,Arial,sans-serif}
+.lc .btn{width:100%;justify-content:center}
+.big{color:var(--blue);font-size:clamp(28px,5vw,44px);text-transform:uppercase;line-height:1.08;text-align:center;margin:0 0 10px}
+</style>
+<section id="login">
+  <form class="lc" id="lform">
+    <p class="big">Stop paying for peaks.</p>
+    <p class="wm">Peak Guard</p>
+    <input type="email" value="hallo@bakkerijhaven.nl" aria-label="E-mail">
+    <input type="password" value="demo-password" aria-label="Password">
+    <button class="btn" type="submit">Log in →</button>
+    <p class="lbl" style="text-align:center">Demo, sample data</p>
+  </form>
+</section>
+
+<style>
+.strip{background:var(--blue);color:#fff;text-align:center;padding:7px 16px;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:14px max(3vw,16px);border-bottom:1px solid var(--line);gap:12px}
+@media(min-width:700px){.top{position:sticky;top:0;z-index:5;background:var(--bg)}}
+.bar .wm{font-size:22px}
+@media(max-width:600px){.bar .l,.bar .r{display:none}.bar{grid-template-columns:1fr;text-align:center}.strip{font-size:11px}}.bar .r{justify-self:end}.bar .l{justify-self:start}
+main{max-width:1240px;margin:0 auto;padding:20px max(3vw,16px) 36px;display:grid;gap:0}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.g4>.t,.g2>.t,.g3>.t{margin:0 -1px -1px 0}
+.k{display:grid;gap:10px;align-content:start;min-height:170px}
+.k .num{font-size:clamp(34px,4.4vw,56px);color:var(--blue);letter-spacing:-.01em}
+.k .sub{font-size:13px;color:var(--mute)}
+.k.bad{background:var(--red);border-color:var(--red);color:#fff}.k.bad .num,.k.bad .lbl,.k.bad .sub{color:#fff}
+.k.good{background:var(--blue);border-color:var(--blue);color:#fff}.k.good .num,.k.good .lbl,.k.good .sub{color:#fff}
+.mt{height:6px;background:var(--soft)}.mt i{display:block;height:100%;width:0;background:var(--ink);transition:width .8s}
+.dots{display:flex;gap:3px}.dots i{flex:1;height:6px;background:var(--soft)}.dots i.on{background:var(--blue)}
+.mini{border:1px solid var(--line);background:none;color:var(--ink);font:12px "Helvetica Neue",Helvetica,Arial,sans-serif;text-transform:uppercase;letter-spacing:.05em;min-height:30px;padding:0 10px;cursor:pointer;white-space:nowrap}
+</style>
+<div id="app" class="hidden">
+<div class="top">
+<div class="strip">Peak Guard · Peak Pass 150 kW · alerts by app, SMS and e-mail</div>
+<header class="bar">
+  <span class="lbl l">Peak Guard</span>
+  <span class="wm">Bakkerij Haven</span>
+  <span class="lbl r" id="cust">Amsterdam</span>
+</header>
+</div>
+
+<main id="cv">
+  <div class="g4">
+    <div class="t k"><div class="hd"><p class="lbl">Peak credits</p><button class="mini" id="topup">Top up</button></div><span class="num" id="cr">6</span><div class="dots" id="dots"></div><span class="sub" id="crS">+1 for a quiet Saturday</span></div>
+    <div class="t k"><p class="lbl">Capacity used</p><span class="num">97%</span><div class="mt"><i id="mt"></i></div><span class="sub">146 of 150 kW</span></div>
+    <div class="t k bad" id="kPeak"><p class="lbl">Next peak</p><span class="num" id="pk">162 kW</span><span class="sub" id="pkS">Mon 07:00 · needs 8 credits</span></div>
+    <div class="t k"><p class="lbl">CO2 this month</p><span class="num">2.6 t</span><span class="sub" id="co2S">Hotel De Wit order: 41 kg</span></div>
+  </div>
+
+<style>
+.g2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+@media(max-width:900px){.g2{grid-template-columns:minmax(0,1fr)}}
+.al{display:grid;gap:14px;align-content:start}
+.al h2{font-size:clamp(24px,3vw,34px);color:var(--red)}
+.al.ok h2{color:var(--blue)}
+.chips{display:grid}
+.chip{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--soft);font-size:15px}
+.chip b{font-weight:400;color:var(--blue);white-space:nowrap}
+.fig{position:relative;min-height:250px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tag{font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;background:var(--red);color:#fff;white-space:nowrap}
+.al.ok .tag,.tag.ok{background:var(--blue);color:#fff}
+</style>
+  <div class="g2">
+    <section class="t al" id="al">
+      <div class="hd"><span class="tag" id="aTag">Tomorrow</span><span class="lbl">Alert</span></div>
+      <h2 id="aH">Over your limit at 07:00</h2>
+      <p class="lbl" id="aCause">Cause: extra order for Hotel De Wit</p>
+      <div class="chips" id="aC">
+        <div class="chip">Oven 2 at 09:00<b>−40 kW</b></div>
+        <div class="chip">Vans charge from 12:00<b>+1 credit</b></div>
+      </div>
+      <p class="lbl" id="aL">No action: 8 credits, or €480 without Peak Pass</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="fix">Plan both →</button><button class="btn ghost" id="use">Use credits</button></div>
+    </section>
+    <section class="t">
+      <div class="hd"><span class="lbl">Tomorrow, kW</span><span class="tag" id="cTag">12 kW over</span></div>
+      <div class="fig"><svg id="ch" role="img" aria-label="Forecast for tomorrow against the 150 kW limit"></svg></div>
+    </section>
+  </div>
+
+<style>
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.g3{grid-template-columns:minmax(0,1fr)}}
+.phone{width:min(240px,100%);margin:12px auto 0;border-radius:28px;border:7px solid var(--ink);padding:14px 10px;display:grid;gap:8px;min-height:250px;align-content:start}
+.msg{max-width:90%;padding:9px 12px;border-radius:14px;font-size:13px;line-height:1.4}
+.msg.in{background:var(--soft)}
+.msg.out{background:var(--blue);color:#fff;justify-self:end}
+.from{font-size:11px;color:var(--mute);text-align:center;text-transform:uppercase;letter-spacing:.05em}
+.mail{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;display:grid;gap:8px}
+.mail .s{font-size:18px;text-transform:uppercase;line-height:1.15}
+.mail .r,.r2{display:flex;justify-content:space-between;font-size:14px;padding:8px 0;border-top:1px solid var(--soft)}
+.mail .r b,.r2 b{font-weight:400}
+.ch3{display:flex;gap:6px;flex-wrap:wrap}
+.ch3 button{min-height:34px;padding:0 12px;border:1px solid var(--line);background:none;color:var(--ink);font:12px "Helvetica Neue",Helvetica,Arial,sans-serif;text-transform:uppercase;letter-spacing:.05em;cursor:pointer}
+.ch3 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pro{display:grid;gap:4px;align-content:start}
+.pro .num{font-size:44px;color:var(--blue);margin:8px 0}
+</style>
+  <div class="g3">
+    <section class="t">
+      <div class="hd"><span class="lbl">SMS, no app needed</span><span class="tag ok">For everyone</span></div>
+      <div class="phone" id="ph">
+        <span class="from">Peak Guard · Sun 18:00</span>
+        <div class="msg in">Tomorrow 07:00 you go over 150 kW.<br>1 = oven 2 at 09:00, vans at 12:00 (+1 credit)<br>2 = use 8 credits</div>
+      </div>
+      <div style="display:flex;justify-content:center;gap:8px;margin-top:12px"><button class="btn" id="r1">Reply 1</button><button class="btn ghost" id="r2">Reply 2</button></div>
+    </section>
+    <section class="t">
+      <div class="hd"><span class="lbl">E-mail</span><span class="tag ok">1 click</span></div>
+      <div class="mail">
+        <span class="lbl">From Peak Guard</span>
+        <span class="s">Tomorrow 07:00 you go over your limit.</span>
+        <div class="r"><span>Oven 2 at 09:00</span><b>−40 kW</b></div>
+        <div class="r"><span>Vans from 12:00</span><b>+1 credit</b></div>
+        <button class="btn" id="mBtn" style="justify-self:start">Plan both →</button>
+      </div>
+      <p class="lbl" style="margin-top:16px">Send alerts by</p>
+      <div class="ch3" style="margin-top:6px"><button aria-pressed="true">App</button><button aria-pressed="true">SMS</button><button aria-pressed="true">E-mail</button></div>
+    </section>
+    <section class="t pro">
+      <div class="hd"><span class="lbl">Your Peak Pass</span><span class="tag ok">Prepaid</span></div>
+      <span class="num">€49<small style="font-size:14px;color:var(--mute);text-transform:none"> / month</small></span>
+      <div class="r2"><span>Limit</span><b>150 kW</b></div>
+      <div class="r2"><span>Credits included</span><b>10</b></div>
+      <div class="r2"><span>Quiet or green day</span><b>+1 credit</b></div>
+      <div class="r2"><span>Extra credit</span><b>€30</b></div>
+      <div class="r2"><span>CO2 report per order</span><b>Included</b></div>
+      <div class="r2"><span>Machine sensors</span><b>Optional</b></div>
+    </section>
+  </div>
+</main>
+</div>
+
+<style>
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;visibility:hidden;background:var(--ink);color:var(--bg);padding:12px 18px;font-size:14px;transition:all .3s;z-index:9;max-width:92vw}
+#toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
+</style>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const LIM=150;
+function prof(o2,ev){const a=[];for(let i=0;i<96;i++){const h=i/4;let k=(h<5||h>=20)?35:40;if(h>=5&&h<13)k+=45;if(h>=o2&&h<o2+6)k+=40;if(h>=6.5&&h<9)k+=15;if(h>=ev&&h<ev+3)k+=22;a.push(k)}return a}
+const BASE=prof(7,7),FIX=prof(9,12);let cur=BASE,done=false;
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3000)}
+
+const s=$('ch');
+function draw(){const W=s.clientWidth,H=s.clientHeight;if(!W)return;const L=34,R=8,T=18,B=26,ym=180,pw=W-L-R,ph=H-T-B;
+ const x=i=>L+i/96*pw,y=v=>T+ph-v/ym*ph,ly=y(LIM);
+ const ln=p=>p.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}L${x(i+1).toFixed(1)} ${y(v).toFixed(1)}`).join('');
+ const ar=`${ln(cur)}L${x(96)} ${y(0)}L${x(0)} ${y(0)}Z`;
+ let g='';for(const v of [0,50,100,150])g+=`<text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".5">${v}</text>`;
+ for(const h of [0,6,12,18,24])g+=`<text x="${x(h*4)}" y="${H-6}" text-anchor="${h?h===24?'end':'middle':'start'}" font-size="11" fill="currentColor" opacity=".5">${String(h).padStart(2,'0')}:00</text>`;
+ s.innerHTML=`<defs><clipPath id="u"><rect x="0" y="${ly}" width="${W}" height="${H}"/></clipPath><clipPath id="o"><rect x="0" y="0" width="${W}" height="${ly}"/></clipPath></defs>${g}
+ <path d="${ar}" fill="#0441EA" clip-path="url(#u)"/><path d="${ar}" fill="#E0322B" clip-path="url(#o)"/>
+ ${done?`<path d="${ln(BASE)}" fill="none" stroke="#9a9a9a" stroke-width="1.5" stroke-dasharray="4 4"/>`:''}
+ <line x1="${L}" x2="${W-R}" y1="${ly}" y2="${ly}" stroke-width="2" stroke-dasharray="6 5" style="stroke:var(--ink)"/>
+ <text x="${W-R}" y="${ly-6}" text-anchor="end" font-size="11" letter-spacing="1" fill="currentColor">LIMIT 150 KW</text>`}
+new ResizeObserver(draw).observe(s);
+
+let credits=6;
+function dots(){$('cr').textContent=credits;$('dots').innerHTML=Array.from({length:10},(_,i)=>`<i class="${i<credits?'on':''}"></i>`).join('')}
+dots();
+function lock(){$('r1').disabled=true;$('r1').style.opacity=.5;$('r2').disabled=true;$('r2').style.opacity=.5;$('mBtn').disabled=true;$('mBtn').style.opacity=.5}
+function plan(src){if(done){toast('Already done');return}done=true;cur=FIX;draw();credits+=1;dots();
+ $('crS').textContent='+1 for green charging';
+ $('kPeak').className='t k good';$('pk').textContent='147 kW';$('pkS').textContent='Mon 12:00 · no credits needed';
+ $('co2S').textContent='−26 kg CO2 tomorrow';
+ $('al').classList.add('ok');$('aTag').textContent='Planned';$('aH').textContent='You stay within your limit';
+ $('aC').innerHTML='<div class="chip">Oven 2 at 09:00<b>Planned</b></div><div class="chip">Vans charge from 12:00<b>+1 credit</b></div>';
+ $('aL').textContent='€480 penalty avoided, credits kept';
+ $('fix').textContent='Send plan to my team';$('use').classList.add('hidden');$('cTag').textContent='Within limit';$('cTag').className='tag ok';
+ $('ph').insertAdjacentHTML('beforeend','<div class="msg out">1</div><div class="msg in">Planned. You keep your credits and earn +1.</div>');
+ lock();$('mBtn').textContent='Planned';
+ toast(src==='sms'?'Planned by SMS reply':src==='mail'?'Planned from the e-mail':'Planned. Your team gets an SMS at 06:30')}
+function useCr(src){if(done){toast('Already done');return}
+ if(credits<8){toast(`Needs 8 credits, you have ${credits}. Top up 2 for €60, or plan the fix for free.`);
+  if(src==='sms')$('ph').insertAdjacentHTML('beforeend','<div class="msg out">2</div><div class="msg in">You have 6 credits, 8 needed. Reply TOP to buy 2 for €60, or 1 to plan the fix.</div>');return}}
+$('fix').addEventListener('click',()=>done?toast('Plan sent to your team by SMS'):plan('app'));
+$('use').addEventListener('click',()=>useCr('app'));
+$('r1').addEventListener('click',()=>plan('sms'));
+$('r2').addEventListener('click',()=>useCr('sms'));
+$('mBtn').addEventListener('click',()=>plan('mail'));
+let tc=0,tto;$('topup').addEventListener('click',()=>{const b=$('topup');
+ if(!tc){tc=1;b.textContent='Confirm 2 for €60';b.style.background='var(--lime)';tto=setTimeout(()=>{tc=0;b.textContent='Top up';b.style.background=''},4000);return}
+ clearTimeout(tto);tc=0;b.textContent='Top up';b.style.background='';credits=Math.min(10,credits+2);dots();toast('2 credits added. €60 on your next bill, nothing automatic')});
+document.querySelectorAll('.ch3 button').forEach(b=>b.addEventListener('click',()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')));
+
+$('lform').addEventListener('submit',e=>{e.preventDefault();$('login').classList.add('hidden');$('app').classList.remove('hidden');requestAnimationFrame(()=>{$('mt').style.width='97%';draw()})});
+}
+</script>
+
+</body>
+</html>
